@@ -277,6 +277,23 @@ textarea.field { height: auto; min-height: 112px; padding: 14px 16px; resize: ve
 .obj .obj-img { position: relative; }
 .obj-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: #6B7A8F; margin-top: 8px; }
 .obj-text { font-size: 14px; line-height: 1.55; color: #5B6B80; margin-top: 10px; }
+/* Объект с галереей (obekty.html) */
+.obj-feature { display: grid; }
+.obj-feature[hidden] { display: none; }
+.obj-feature:hover { transform: none; }
+.obj-feature:hover img { transform: none; }
+@media (min-width: 1024px) { .obj-feature { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.obj-gal { display: grid; gap: 10px; padding: 12px; }
+.gal-main { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--navy); cursor: zoom-in; }
+.gal-main img { object-position: center 62%; }
+.gal-main:hover img { transform: scale(1.03); }
+.gal-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.gal-th { aspect-ratio: 1; border-radius: 10px; overflow: hidden; cursor: pointer; opacity: .7; outline: 2px solid transparent; outline-offset: 2px; transition: opacity .2s ease, outline-color .2s ease; }
+.gal-th:hover { opacity: 1; }
+.gal-th.is-active { opacity: 1; outline-color: var(--blue); }
+.gal-th:focus-visible { outline-color: var(--teal); }
+.obj-feature-body { display: flex; flex-direction: column; padding: 8px 22px 26px; }
+@media (min-width: 1024px) { .obj-feature-body { justify-content: center; padding: 32px 36px 32px 20px; } }
 
 /* Видео */
 .vcard { position: relative; display: block; border-radius: 16px; overflow: hidden; background: var(--navy); aspect-ratio: 16 / 10; cursor: pointer; }

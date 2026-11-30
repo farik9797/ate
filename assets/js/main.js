@@ -204,6 +204,21 @@
     applyFilter(initial === 'espa' || initial === 'hidrostal' ? initial : 'all');
   }
 
+  // Object gallery: thumbnails switch the main photo (obekty.html)
+  document.querySelectorAll('[data-gallery]').forEach(function (g) {
+    var main = g.querySelector('[data-gal-main]');
+    var img = main.querySelector('img');
+    g.querySelectorAll('.gal-th').forEach(function (t) {
+      t.addEventListener('click', function () {
+        img.src = t.dataset.src; img.alt = t.dataset.alt; main.href = t.dataset.src;
+        g.querySelectorAll('.gal-th').forEach(function (x) {
+          x.classList.toggle('is-active', x === t);
+          if (x === t) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+        });
+      });
+    });
+  });
+
   // Video modal (YouTube embed by data-video id; empty id shows a note)
   var modal = document.querySelector('[data-video-modal]');
   if (modal) {
