@@ -277,6 +277,9 @@ textarea.field { height: auto; min-height: 112px; padding: 14px 16px; resize: ve
 .obj .obj-img { position: relative; }
 .obj-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: #6B7A8F; margin-top: 8px; }
 .obj-text { font-size: 14px; line-height: 1.55; color: #5B6B80; margin-top: 10px; }
+/* Подпись к фото на «О компании» */
+.about-cap { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.45; color: #fff; background: rgba(15,28,62,.78); backdrop-filter: blur(6px); }
+
 /* Объект с галереей (obekty.html) */
 .obj-feature { display: grid; }
 .obj-feature[hidden] { display: none; }
