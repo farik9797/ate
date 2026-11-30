@@ -219,24 +219,31 @@
     });
   });
 
-  // Video modal (YouTube embed by data-video id; empty id shows a note)
+  // Video modal: MP4 from the site (data-src) or YouTube embed (data-video id; empty id shows a note)
   var modal = document.querySelector('[data-video-modal]');
   if (modal) {
     var frame = modal.querySelector('iframe');
+    var player = modal.querySelector('video');
     var note = modal.querySelector('[data-video-note]');
-    var openVideo = function (id, title) {
+    var openVideo = function (card) {
+      var id = card.getAttribute('data-video'), src = card.getAttribute('data-src');
       modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
-      if (id) { frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0'; frame.hidden = false; note.hidden = true; }
-      else { frame.hidden = true; note.hidden = false; }
-      modal.querySelector('[data-video-title]').textContent = title || '';
+      frame.hidden = true; note.hidden = true; if (player) player.hidden = true;
+      if (src && player) {
+        player.poster = card.getAttribute('data-poster') || ''; player.src = src; player.hidden = false;
+        var pr = player.play(); if (pr && pr.catch) pr.catch(function () {});
+      } else if (id) { frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0'; frame.hidden = false; }
+      else { note.hidden = false; }
+      modal.querySelector('[data-video-title]').textContent = card.getAttribute('data-title') || '';
     };
     var closeVideo = function () {
       modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = ''; frame.src = '';
+      if (player) { player.pause(); player.removeAttribute('src'); player.load(); }
     };
-    document.querySelectorAll('[data-video]').forEach(function (card) {
-      card.addEventListener('click', function (e) { e.preventDefault(); openVideo(card.getAttribute('data-video'), card.getAttribute('data-title')); });
+    document.querySelectorAll('[data-video], .vcard[data-src]').forEach(function (card) {
+      card.addEventListener('click', function (e) { e.preventDefault(); openVideo(card); });
     });
     modal.querySelectorAll('[data-video-close]').forEach(function (b) { b.addEventListener('click', closeVideo); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeVideo(); });

@@ -306,6 +306,8 @@ textarea.field { height: auto; min-height: 112px; padding: 14px 16px; resize: ve
 .vcard .vcap { position: absolute; left: 20px; right: 20px; bottom: 18px; z-index: 2; color: #fff; font-weight: 600; font-size: 16px; line-height: 1.35; }
 .vcard .vtag { position: absolute; left: 20px; top: 16px; z-index: 2; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.8); }
 .vcard .play { width: 60px; height: 60px; }
+.vcard .vdur { position: absolute; right: 16px; top: 13px; z-index: 2; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: rgba(15,28,62,.72); }
+.vcard .vcap small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.75); }
 .vcard:hover .play { transform: translate(-50%, -50%) scale(1.06); }
 .modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgba(9,16,38,.86); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
 .modal.is-open { opacity: 1; visibility: visible; }
@@ -315,6 +317,7 @@ textarea.field { height: auto; min-height: 112px; padding: 14px 16px; resize: ve
 .modal-close:hover { background: rgba(255,255,255,.1); }
 .modal-body { position: relative; aspect-ratio: 16 / 9; background: #0A1230; }
 .modal-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.modal-body video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
 .modal-note { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: rgba(255,255,255,.7); padding: 24px; font-size: 15px; line-height: 1.5; }
 
 /* Попап заявки */
