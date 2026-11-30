@@ -18,6 +18,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalog_data as CD  # noqa: E402
+import catalog_extra as CX  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://farik9797.github.io/ate/"
@@ -27,6 +28,15 @@ PALETTE = ["#1D3C8D", "#008AC7", "#4CBFF0", "#2E54B8", "#0074A8", "#7C93D1", "#1
 
 
 # ------------------------------------------------------------------ helpers
+def espa_categories():
+    """Категории ESPA с линейками из каталогов АТЕ (CX.EXTRA_CATEGORIES), вставленными после указанных."""
+    cats = list(CD.ESPA_CATEGORIES)
+    for key, title, desc, after in CX.EXTRA_CATEGORIES:
+        i = next(n for n, c in enumerate(cats) if c[0] == after)
+        cats.insert(i + 1, (key, title, desc))
+    return cats
+
+
 def num(s):
     try:
         return float(str(s).replace(",", ".").split("/")[0])
@@ -136,7 +146,7 @@ def doc_label(url):
 
 
 def espa_products(raw):
-    cats = {k: (t, d) for k, t, d in CD.ESPA_CATEGORIES}
+    cats = {k: (t, d) for k, t, d in espa_categories()}
     out = []
     for p in raw:
         if p["slug"] in CD.ESPA_EXCLUDE:
@@ -234,6 +244,136 @@ def hidrostal_products():
     return out
 
 
+
+# ------------------------------------------------------------------ ESPA: линейки из каталогов АТЕ (FN, RA, пожарные)
+def dn_key(size):
+    return [int(x) for x in size.split("-")]
+
+
+def fn_series_data(pages, code):
+    """Типоразмеры серии по страницам кривых: мощность (строки моделей в пределах заголовка страницы,
+    иначе заголовок), подача до (край таблицы), напор при нулевой подаче (наибольший из строк серии)."""
+    sizes = {}
+    for pg in pages:
+        if code not in pg["series"]:
+            continue
+        a = sizes.setdefault(pg["size"], {"p2": [], "q": 0.0, "h0": []})
+        lo, hi = pg["p2"]
+        rows = [m for m in pg["models"] if code in m["series"] and m["p2"] and lo <= m["p2"] <= hi]
+        a["p2"] += [m["p2"] for m in rows] or [lo, hi]
+        a["h0"] += [m["h0"] for m in rows if m["h0"]]
+        a["q"] = max(a["q"], pg["qmax"] or 0)
+    return dict(sorted(sizes.items(), key=lambda kv: dn_key(kv[0])))
+
+
+def fmt_range(lo, hi, nd=2):
+    return fmt(lo, nd) if lo == hi else f"{fmt(lo, nd)}–{fmt(hi, nd)}"
+
+
+def extra_products():
+    data = json.load(open(os.path.join(ROOT, "data", "espa-extra.json"), encoding="utf-8"))
+    cats = {k: t for k, t, _ in espa_categories()}
+    base = {"brand": "espa", "curves": {}, "certs": [], "highlights": [], "applications": [], "specs": [], "direction": "water-supply"}
+    out = []
+    # FN, FNS, FNF
+    for sd in CX.FN_SERIES:
+        sizes = fn_series_data(data["fn"], sd["code"])
+        rows = [[size, fmt_range(min(a["p2"]), max(a["p2"])), fmt(a["q"], 1) if a["q"] else "—",
+                 fmt(max(a["h0"]), 1) if a["h0"] else "—"] for size, a in sizes.items()]
+        allp2 = [v for a in sizes.values() for v in a["p2"]]
+        q, h = max(a["q"] for a in sizes.values()), max((max(a["h0"]) for a in sizes.values() if a["h0"]), default=0)
+        name = "ESPA " + sd["code"]
+        out.append({**base, "slug": sd["slug"], "file": f"product/espa-{sd['slug']}.html", "name": sd["code"], "full_name": name,
+                    "category": "promyshlennye", "category_title": cats["promyshlennye"], "subtitle": sd["subtitle"],
+                    "description": [sd["design"], "Корпус и рабочее колесо — из чугуна, бронзы (исполнение BZ) или нержавеющей "
+                                    "стали AISI 316 (исполнение SS). Характеристики в каталоге даны для жидкости плотностью "
+                                    "1,0 кг/дм³ и вязкостью 1 мм²/с; NPSH при подборе каталог советует брать с запасом 0,5 м."],
+                    "highlights": CX.FN_COMMON, "applications": CX.FN_APPS,
+                    "features": [
+                        {"title": "Исполнение", "items": [["Электродвигатель", f"{sd['poles']}-полюсный, 50 Гц"],
+                                                           ["Всасывающий патрубок, DN", sd["dn"][0] + " мм"],
+                                                           ["Напорный патрубок, DN", sd["dn"][1] + " мм"],
+                                                           ["Фланцы", "по UNI EN 1092-2; PN 16 до DN 150, PN 10 от DN 200"]]},
+                        {"title": "Материалы и ограничения", "items": CX.FN_MATERIALS},
+                        {"title": "Электродвигатель", "items": CX.FN_MOTOR}],
+                    "table": {"head": [[("Типоразмер, DN нагн. – DN вс.", 1), ("Мощность P2, кВт", 1), ("Подача до, м³/ч", 1),
+                                        ("Напор при нулевой подаче до, м", 1)]], "extra": [], "rows": rows},
+                    "table_title": "Типоразмеры и мощности",
+                    "table_note": "Типоразмер: условные диаметры напорного и всасывающего патрубков, мм. Подача указана до края таблицы "
+                                  "характеристик типоразмера, напор при нулевой подаче для наибольшего колеса. Кривые Q–H по "
+                                  "каждому типоразмеру есть в каталоге ESPA, стр. 11–90.",
+                    "kpi": {"q": f"до {fmt(q, 0)} м³/ч", "h": f"до {fmt(h, 0)} м", "p": f"{fmt_range(min(allp2), max(allp2))} кВт",
+                            "models": len(sizes), "models_label": "Типоразмеров"},
+                    "docs": series_docs("espa", sd["slug"]), "image": f"assets/img/products/espa/{sd['image']}.jpg",
+                    "source": "assets/docs/" + CX.FN_PDF})
+    # пожарные установки
+    for fp in CX.FIRE_PAGES:
+        qs = sorted({r["q"] for t in fp["types"] for r in data["fire"][t]})
+        rows = []
+        for qv in qs:
+            cells = [str(qv)]
+            for t in fp["types"]:
+                std = [r["h"] for r in data["fire"][t] if r["q"] == qv and not r["on_request"]]
+                req = [r["h"] for r in data["fire"][t] if r["q"] == qv and r["on_request"]]
+                cell = f"{min(std)}–{max(std)}" if std else ""
+                if req:
+                    cell += (f"; до {max(req)} по запросу" if std else f"по запросу, {min(req)}–{max(req)}")
+                cells.append(cell or "—")
+            rows.append(cells)
+        allr = [r for t in fp["types"] for r in data["fire"][t]]
+        out.append({**base, "slug": fp["slug"], "file": f"product/espa-{fp['slug']}.html", "name": fp["name"],
+                    "full_name": fp["full_name"], "category": "pozharotushenie", "category_title": cats["pozharotushenie"],
+                    "subtitle": fp["subtitle"], "description": fp["description"],
+                    "features": [{"title": "Варианты состава", "items": [[t, "основной " + CX.FIRE_TYPES[t] + " и жокей-насос"]
+                                                                         for t in fp["types"]]}] + fp["features"],
+                    "table": {"head": [[("Подача, м³/ч", 1)] + [(f"{t}: {CX.FIRE_TYPES[t]}, напор м", 1) for t in fp["types"]]],
+                              "extra": [], "rows": rows},
+                    "table_title": "Подача и напор по вариантам",
+                    "title": f'{fp["full_name"]} | ТОО «АТЕ»',
+                    "table_note": f"Номинальные точки из таблиц каталога ESPA, напор с шагом 5 м: {fp['types'][0]} 24/65 — 24 м³/ч при 65 м. "
+                                  "«По запросу» — исполнения, которые каталог подбирает отдельно. Подбор под проект и требования "
+                                  "объекта — у инженера АТЕ.",
+                    "kpi": {"q": f"до {max(r['q'] for r in allr)} м³/ч", "h": f"до {max(r['h'] for r in allr)} м",
+                            "models": len(fp["types"]), "models_label": "Вариантов состава"},
+                    "docs": series_docs("espa", fp["slug"]), "image": f"assets/img/products/espa/{fp['image']}.jpg",
+                    "source": "assets/docs/" + CX.FIRE_PDF})
+    # RA
+    head = [[("Модель", 1), ("Напряжение, В", 1), ("Подача макс., м³/ч", 1), ("Напор макс., м", 1), ("Мощность P1, Вт", 1),
+             ("Ток, А", 1), ("Давление в системе", 1), ("Рекоменд. давление при 50 °C, бар", 1),
+             ("при 80 °C, бар", 1), ("при 110 °C, бар", 1)]]
+    for rs in CX.RA_SERIES:
+        rows = [[str(c) for c in r] for r in CX.RA_ROWS[rs["slug"]]]
+        qv = [num(r[2]) for r in CX.RA_ROWS[rs["slug"]]]
+        hv = [num(r[3]) for r in CX.RA_ROWS[rs["slug"]]]
+        pv = [r[4] for r in CX.RA_ROWS[rs["slug"]]]
+        out.append({**base, "slug": rs["slug"], "file": f"product/espa-{rs['slug']}.html", "name": rs["name"],
+                    "full_name": "ESPA " + rs["name"], "category": "cirkulyacionnye",
+                    "title": f'ESPA {rs["name"]} — {rs["kind"]} циркуляционный насос, '
+                             f'{"резьбовое" if rs["conn"] == "резьба" else "фланцевое"} присоединение | ТОО «АТЕ»', "category_title": cats["cirkulyacionnye"],
+                    "subtitle": rs["subtitle"], "description": CX.RA_DESCRIPTION,
+                    "features": [
+                        {"title": "Конструкция", "items": [["Тип", "циркуляционный насос с мокрым ротором"],
+                                                            ["Исполнение", rs["kind"]], ["Присоединение", rs["conn"]],
+                                                            ["Скорости", "3"]] + rs["extra"]},
+                        {"title": "Электрические данные", "items": [["Питание", rs["power"]], ["Степень защиты / класс изоляции", "IP44 / H"],
+                                                                     ["Режим работы", "S1"],
+                                                                     ["Тепловая защита", "встроенная, в однофазных моделях"],
+                                                                     ["Охлаждение двигателя", "перекачиваемой жидкостью"]]},
+                        {"title": "Эксплуатационные ограничения", "items": [
+                            ["Температура жидкости", rs["temp"]],
+                            ["Температура окружающей среды", "до +35 °C, не ниже температуры замерзания жидкости"],
+                            ["Давление в системе", rs["pressure"]]]},
+                        {"title": "Материалы", "items": CX.RA_MATERIALS}],
+                    "table": {"head": head, "extra": [], "rows": rows},
+                    "table_note": "Данные для 50 Гц из каталога ESPA. Рекомендуемое давление в системе — при температуре "
+                                  "жидкости 50, 80 и 110 °C. На мобильном таблица прокручивается по горизонтали.",
+                    "kpi": {"q": f"до {fmt(max(qv), 2)} м³/ч", "h": f"до {fmt(max(hv), 1)} м",
+                            "p": f"{min(pv)}–{max(pv)} Вт", "p_label": "P1", "models": len(rows)},
+                    "docs": series_docs("espa", rs["slug"]), "image": f"assets/img/products/espa/{rs['image']}.jpg",
+                    "source": "assets/docs/" + CX.RA_PDF})
+    return out
+
+
 # ------------------------------------------------------------------ chart
 def nice_max(v):
     if v <= 0:
@@ -283,7 +423,7 @@ def kpi_chips(p):
     if k.get("h"):
         parts.append(f"H {k['h']}")
     if k.get("p"):
-        parts.append(("P2 " if p["brand"] == "espa" else "P ") + k["p"])
+        parts.append(k.get("p_label", "P2" if p["brand"] == "espa" else "P") + " " + k["p"])
     return "".join(f"<span>{E(x)}</span>" for x in parts)
 
 
@@ -383,7 +523,7 @@ def product_page(p, related, chrome):
             else '<img src="assets/logo/hidrostal-blue.png?v=3" alt="Hidrostal" class="h-8 w-auto" width="134" height="32">')
     cat_anchor = f'katalog.html#{p["brand"]}-{p["category"]}'
     short_sub = p["subtitle"].split(",")[0].rstrip(".")
-    title = (f'{p["full_name"]} — {short_sub[:1].lower() + short_sub[1:]} | ТОО «АТЕ»' if p["brand"] == "espa"
+    title = p.get("title") or (f'{p["full_name"]} — {short_sub[:1].lower() + short_sub[1:]} | ТОО «АТЕ»' if p["brand"] == "espa"
              else f'{p["full_name"]}: характеристики и документация | ТОО «АТЕ»')
     k = p["kpi"]
     kparts = [x for x in (("подача " + k["q"]) if k.get("q") else "", ("напор " + k["h"]) if k.get("h") else "",
@@ -395,8 +535,8 @@ def product_page(p, related, chrome):
 
     tiles = []
     for label, val in (("Макс. подача", k.get("q")), ("Макс. напор", k.get("h")),
-                       ("Мощность P2" if p["brand"] == "espa" else "Мощность", k.get("p")),
-                       ("Моделей в серии", str(k["models"]) if k.get("models") else "")):
+                       ("Мощность " + k.get("p_label", "P2") if p["brand"] == "espa" else "Мощность", k.get("p")),
+                       (k.get("models_label", "Моделей в серии"), str(k["models"]) if k.get("models") else "")):
         if val:
             tiles.append(f'<div class="kpi"><dt>{E(label)}</dt><dd>{E(val)}</dd></div>')
 
@@ -426,8 +566,9 @@ def product_page(p, related, chrome):
         sec("harakteristiki", "Технические характеристики", f'<div class="fgrid mt-8">{cols}</div>', gray=True)
 
     if p["table"]:
-        sec("modeli", "Модели и электрические данные",
-            '<p class="pnote">Данные для 50 Гц. На мобильном таблица прокручивается по горизонтали.</p>' + table_html(p["table"]))
+        sec("modeli", p.get("table_title", "Модели и электрические данные"),
+            f'<p class="pnote">{E(p.get("table_note", "Данные для 50 Гц. На мобильном таблица прокручивается по горизонтали."))}</p>'
+            + table_html(p["table"]))
 
     if p["curves"]:
         sec("krivye", "Рабочие характеристики Q–H",
@@ -439,8 +580,9 @@ def product_page(p, related, chrome):
     if p["certs"]:
         docs += ('<li class="doc-certs"><svg class="ic" aria-hidden="true"><use href="#i-shield-check"/></svg><span>Сертификаты: '
                  + " · ".join(f'<a href="{E(u)}" target="_blank" rel="noopener">{i}</a>' for i, u in enumerate(p["certs"], 1)) + "</span></li>")
-    docs += (f'<li><a href="{E(p["source"])}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-external-link"/></svg>'
-             f'<span>Страница серии на сайте {brand_name}</span></a></li>')
+    if p["source"].startswith("http"):
+        docs += (f'<li><a href="{E(p["source"])}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-external-link"/></svg>'
+                 f'<span>Страница серии на сайте {brand_name}</span></a></li>')
     sec("dokumenty", "Документация", f'<ul class="doc-list mt-6">{docs}</ul>')
 
     rel_cards = "".join(card(r) for r in related[:4])
@@ -565,7 +707,7 @@ def replace_block(text, name, content):
 
 def main():
     raw = json.load(open(os.path.join(ROOT, "data", "espa-raw.json"), encoding="utf-8"))
-    espa = espa_products(raw)
+    espa = espa_products(raw) + extra_products()
     hidro = hidrostal_products()
     allp = espa + hidro
     chrome = chrome_blocks()
@@ -581,11 +723,11 @@ def main():
             f.write(product_page(p, related, chrome))
     kat = os.path.join(ROOT, "katalog.html")
     text = open(kat, encoding="utf-8").read()
-    text = replace_block(text, "cats-espa", cat_tiles("espa", CD.ESPA_CATEGORIES, espa))
+    text = replace_block(text, "cats-espa", cat_tiles("espa", espa_categories(), espa))
     text = replace_block(text, "cats-hidrostal", cat_tiles("hidrostal", CD.HIDROSTAL_CATEGORIES, hidro))
-    text = replace_block(text, "fcats-espa", filter_cats("espa", CD.ESPA_CATEGORIES, espa))
+    text = replace_block(text, "fcats-espa", filter_cats("espa", espa_categories(), espa))
     text = replace_block(text, "fcats-hidrostal", filter_cats("hidrostal", CD.HIDROSTAL_CATEGORIES, hidro))
-    order = {k: i for i, (k, _, _) in enumerate(CD.ESPA_CATEGORIES + CD.HIDROSTAL_CATEGORIES)}
+    order = {k: i for i, (k, _, _) in enumerate(espa_categories() + CD.HIDROSTAL_CATEGORIES)}
     text = replace_block(text, "products", product_grid(sorted(allp, key=lambda p: (p["brand"] != "espa", order[p["category"]]))))
     text = replace_block(text, "docs", docs_section())
     text = re.sub(r"(<span data-total>)\d+(</span>)", lambda m: f"{m.group(1)}{len(allp)}{m.group(2)}", text)

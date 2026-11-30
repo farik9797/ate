@@ -576,11 +576,14 @@ DOC_GROUPS = [
 ]
 # группа, файл в assets/docs или внешняя ссылка, название, язык, страниц, серии [(бренд, slug)], подпись на странице товара
 CLIENT_DOCS = [
-    ("espa-cat", "espa-promgamma-fn-fns-fnf.pdf", "Промышленные насосы ESPA серий FN, FNS и FNF", "RU", 104, [], ""),
+    ("espa-cat", "espa-promgamma-fn-fns-fnf.pdf", "Промышленные насосы ESPA серий FN, FNS и FNF", "RU", 104,
+     [("espa", s) for s in ("fn", "fn4", "fns", "fnf", "fnf4", "fnf4-x")], "Каталог FN, FNS, FNF (RU)"),
     ("espa-cat", "espa-cke.pdf", "Установки повышения давления ESPA CKE", "RU", 28,
      [("espa", "cke-1"), ("espa", "cke-2"), ("espa", "cke-3"), ("espa", "cke-4")], "Каталог установок CKE (RU)"),
-    ("espa-cat", "espa-ra.pdf", "Циркуляционные насосы ESPA RA", "RU", 16, [], ""),
-    ("espa-cat", "espa-fire-fighting-es.pdf", "Установки пожаротушения ESPA", "ES", 96, [], ""),
+    ("espa-cat", "espa-ra.pdf", "Циркуляционные насосы ESPA RA", "RU", 16,
+     [("espa", s) for s in ("ra1-s", "ra2-s", "ra1-f", "ra2-f")], "Каталог RA (RU)"),
+    ("espa-cat", "espa-fire-fighting-es.pdf", "Установки пожаротушения ESPA", "ES", 96,
+     [("espa", s) for s in ("pozhar-une-23500", "pozhar-cepreven", "pozhar-sprinkler")], "Каталог установок пожаротушения (ES)"),
     ("espa-cat", ESPA_CATALOGUE_PDF, "Общий технический каталог ESPA 2025, 50 Гц", "EN", 0, [], ""),
     ("espa-br", "espa-drainex-200-300.pdf", "Погружные насосы Drainex 200 и 300", "RU", 6,
      [("espa", "drainex-200"), ("espa", "drainex-300")], "Брошюра Drainex 200, 300 (RU)"),

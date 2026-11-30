@@ -4,9 +4,10 @@
 Вход:  assets/img/products/<brand>/*.jpg (фото с сайтов производителей, однотонный фон).
 Выход: assets/img/cats/<brand>-<категория>.webp — прозрачный фон, 720×540.
 
-Запуск (нужен Pillow):  python3 tools/build-covers.py
+Запуск (нужен Pillow):  python3 tools/build-covers.py [--missing — только недостающие]
 """
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -24,6 +25,9 @@ COVERS = {
     "espa-avtomatika": ["espa/cimm-vessels", "espa/speedrive-v2", "espa/pressdrive"],
     "espa-basseyny": ["espa/silen-s2", "espa/silen-i"],
     "espa-drenazh": ["espa/drainex-400", "espa/vigila", "espa/vigicor"],
+    "espa-promyshlennye": ["espa/fn", "espa/fnf"],
+    "espa-pozharotushenie": ["espa/fire-fed", "espa/fire-fe"],
+    "espa-cirkulyacionnye": ["espa/ra1-f"],
     "hidrostal-centrobezhnye": ["hidrostal/submersible", "hidrostal/end-suction"],
     "hidrostal-osevye": ["hidrostal/axial-column", "hidrostal/vertical-turbine"],
     "hidrostal-sistemy": ["hidrostal/prerostal", "hidrostal/preroclean"],
@@ -87,7 +91,10 @@ def compose(parts):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    only_missing = "--missing" in sys.argv
     for name, srcs in COVERS.items():
+        if only_missing and os.path.exists(os.path.join(OUT, name + ".webp")):
+            continue
         tol = 96 if name.startswith("hidrostal") else 34  # у фото Hidrostal серые тени на полу
         parts = [cutout(os.path.join(ROOT, "assets", "img", "products", s + ".jpg"), tol) for s in srcs]
         img = compose(parts)
