@@ -408,7 +408,8 @@ def chart_svg(curves):
         legend.append(f'<li><span class="ch-sw" style="background:{col}"></span>{E(name)}</li>')
     svg = (f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" aria-label="Кривые Q–H, 50 Гц">'
            f'<rect x="{L}" y="{T}" width="{W-L-R}" height="{H-T-B}" class="ch-bg"/>{"".join(g)}</svg>')
-    return svg + f'<ul class="ch-legend">{"".join(legend)}</ul>'
+    return (f'<div class="chart-scroll">{svg}</div><p class="chart-hint">График прокручивается вбок</p>'
+            f'<ul class="ch-legend">{"".join(legend)}</ul>')
 
 
 # ------------------------------------------------------------------ html parts

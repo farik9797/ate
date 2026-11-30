@@ -589,3 +589,33 @@ textarea.field { height: auto; min-height: 112px; padding: 14px 16px; resize: ve
 .doc-certs a { color: var(--blue); font-weight: 600; padding: 0 2px; } .doc-certs a:hover { text-decoration: underline; }
 .src-note { font-size: 13px; line-height: 1.6; color: #6B7A8F; max-width: 900px; }
 .src-note a { color: var(--blue); } .src-note a:hover { text-decoration: underline; }
+
+/* ===== Мобильная версия: читаемость и зоны нажатия (аудит 30.11.2026) ===== */
+@media (max-width: 767px) {
+  /* текст не мельче 12px */
+  .eyebrow, .pcard-brand, .obj-tag, .vcard .vtag { font-size: 12px; }
+  /* зоны нажатия от 44px: ссылки футера и соцсети — по-настоящему, остальное — через поля без сдвига вёрстки */
+  .foot-link { display: flex; align-items: center; min-height: 44px; padding-block: 0; }
+  .soc { width: 44px; height: 44px; }
+  .crumbs a { padding: 14px 5px; margin-inline: -5px; }
+  .link-ghost, .dir2-links a, .dir-hero-links a { padding-block: 12px; margin-block: -12px; }
+  .link-line { padding-top: 15px; margin-top: -15px; }
+  .contact-row a, h2 a, h3 a, #dokumenty p a { padding-block: 10px; }
+  .c-row a.val { padding-block: 11px; margin-top: -8px; margin-bottom: -11px; }
+  .doc-certs a { padding: 13px 18px; }
+  /* карточки каталогов на главной: фото сверху, текст под ним */
+  .cat { min-height: 0; padding: 18px; }
+  .cat .cat-img { position: static; order: -1; width: 100%; height: 190px; margin-bottom: 18px; border-radius: 12px; object-fit: cover; object-position: center; -webkit-mask-image: none; mask-image: none; }
+  .cat p { max-width: none; }
+  /* график Q–H: в натуральную ширину с прокруткой вбок */
+  .chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .chart-scroll .chart { min-width: 640px; }
+  .chart-scroll .ch-tick { font-size: 14px; }
+  .chart-scroll .ch-ax { font-size: 15px; }
+  .chart-wrap .chart-hint { display: block; }
+  /* длинные слова в заголовках не распирают колонку на узких экранах */
+  .h-page { overflow-wrap: break-word; hyphens: auto; }
+  .prod-hero .grid { grid-template-columns: minmax(0, 1fr); }
+}
+.chart-hint { display: none; margin: 8px 8px 0; font-size: 12.5px; color: #6B7A8F; }
+
