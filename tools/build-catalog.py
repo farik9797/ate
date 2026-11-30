@@ -88,6 +88,44 @@ def download(url, dest):
         return False
 
 
+# ------------------------------------------------------------------ документы клиента (assets/docs)
+def series_docs(brand, slug):
+    """Каталоги и брошюры АТЕ, привязанные к серии: [(подпись, путь)]."""
+    return [(label, "assets/docs/" + f) for _, f, _, _, _, series, label in CD.CLIENT_DOCS if (brand, slug) in series]
+
+
+def file_size(rel):
+    mb = os.path.getsize(os.path.join(ROOT, "assets", "docs", rel)) / 1048576
+    return f"{fmt(mb, 1)} МБ" if mb >= 1 else f"{round(mb * 1024)} КБ"
+
+
+def docs_section():
+    """Раздел «Каталоги и документация» на katalog.html, по группам из CD.DOC_GROUPS."""
+    lang_note = {"EN": "на английском", "ES": "на испанском"}
+    anchors = {"espa-cat": "dokumenty-espa", "hidrostal": "dokumenty-hidrostal", "forms": "dokumenty-oprosnye-listy"}
+    out = []
+    for gkey, gtitle in CD.DOC_GROUPS:
+        items = []
+        for g, f, title, lang, pages, _, _ in CD.CLIENT_DOCS:
+            if g != gkey:
+                continue
+            external = f.startswith("http")
+            href = f if external else "assets/docs/" + f
+            if external:
+                meta = "Сайт производителя" + (f" · {lang_note[lang]}" if lang in lang_note else "")
+                icon = "i-external-link"
+            else:
+                meta = " · ".join(x for x in ("PDF", f"{pages} стр." if pages else "", file_size(f), lang_note.get(lang, "")) if x)
+                icon = "i-download"
+            items.append(f'<li><a href="{E(href)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg>'
+                         f'<span><span class="doc-t">{E(title)}</span><span class="doc-meta">{E(meta)}</span></span>'
+                         f'<svg class="ic ic-sm" aria-hidden="true"><use href="#{icon}"/></svg></a></li>')
+        aid = f' id="{anchors[gkey]}"' if gkey in anchors else ""
+        out.append(f'<div class="docs-group scroll-mt-24"{aid}><h3 class="docs-h">{E(gtitle)}</h3>'
+                   f'<ul class="doc-list mt-4">{"".join(items)}</ul></div>')
+    return "\n".join(out)
+
+
 # ------------------------------------------------------------------ ESPA normalise
 def doc_label(url):
     f = url.split("/")[-1].lower()
@@ -161,6 +199,7 @@ def espa_products(raw):
                 continue
             seen.add(lbl)
             docs.append((lbl, u))
+        docs = series_docs("espa", p["slug"]) + docs
         cat_t, _ = cats[p["category"]]
         out.append({
             "brand": "espa", "slug": p["slug"], "file": f"product/espa-{p['slug']}.html",
@@ -182,11 +221,13 @@ def hidrostal_products():
         ext = os.path.splitext(h["image_src"])[1].lower() or ".jpg"
         rel = f"assets/img/products/hidrostal/{h['slug']}{ext}"
         ok = download(h["image_src"], os.path.join(ROOT, rel))
+        local = series_docs("hidrostal", h["slug"])
+        docs = local + [d for d in h["docs"] if not (local and "(RU)" in d[0])]
         out.append({
             "brand": "hidrostal", "slug": h["slug"], "file": f"product/hidrostal-{h['slug']}.html",
             "name": h["short"], "full_name": h["name"], "category": h["category"], "category_title": cats[h["category"]][0],
             "subtitle": h["subtitle"], "description": h["description"], "features": [], "table": None, "curves": {},
-            "kpi": {**h["kpi"], "models": 0}, "docs": h["docs"], "certs": [], "image": rel if ok else "",
+            "kpi": {**h["kpi"], "models": 0}, "docs": docs, "certs": [], "image": rel if ok else "",
             "source": h["page"], "direction": "water-disposal",
             "highlights": h["highlights"], "applications": h["applications"], "specs": h["specs"],
         })
@@ -410,9 +451,13 @@ def product_page(p, related, chrome):
     tabs_html = "".join(f'<a href="{E(p["file"])}#{sid}">{E(t)}</a>' for sid, t in tabs)
     popup = (f'data-popup="lead" data-popup-title="Запросить подбор: {E(p["full_name"])}" data-popup-dir="{p["direction"]}" '
              f'data-popup-note="Интересует: {E(p["full_name"])}"')
-    manual = next((u for lbl, u in p["docs"] if lbl.startswith("Инструкция") or lbl.startswith("Брошюра")), None)
-    manual_btn = (f'<a href="{E(manual)}" target="_blank" rel="noopener" class="link-ghost">'
-                  f'{"Инструкция PDF" if p["brand"]=="espa" else "Брошюра PDF"} <svg class="ic ic-sm" aria-hidden="true"><use href="#i-download"/></svg></a>') if manual else ""
+    manual = (next(((lbl, u) for lbl, u in p["docs"] if "(RU)" in lbl), None)
+              or next(((lbl, u) for lbl, u in p["docs"] if lbl.startswith(("Инструкция", "Брошюра"))), None))
+    manual_btn = ""
+    if manual:
+        kind = "Каталог" if manual[0].startswith("Каталог") else "Брошюра" if manual[0].startswith("Брошюра") else "Инструкция"
+        manual_btn = (f'<a href="{E(manual[1])}" target="_blank" rel="noopener" class="link-ghost">'
+                      f'{kind} PDF <svg class="ic ic-sm" aria-hidden="true"><use href="#i-download"/></svg></a>')
     img = (f'<img src="{E(p["image"])}" alt="{E(p["full_name"])}" width="600" height="600">' if p["image"]
            else '<span class="pcard-noimg">Фото по запросу</span>')
 
@@ -542,6 +587,7 @@ def main():
     text = replace_block(text, "fcats-hidrostal", filter_cats("hidrostal", CD.HIDROSTAL_CATEGORIES, hidro))
     order = {k: i for i, (k, _, _) in enumerate(CD.ESPA_CATEGORIES + CD.HIDROSTAL_CATEGORIES)}
     text = replace_block(text, "products", product_grid(sorted(allp, key=lambda p: (p["brand"] != "espa", order[p["category"]]))))
+    text = replace_block(text, "docs", docs_section())
     text = re.sub(r"(<span data-total>)\d+(</span>)", lambda m: f"{m.group(1)}{len(allp)}{m.group(2)}", text)
     open(kat, "w", encoding="utf-8").write(text)
     json.dump([{k: v for k, v in p.items() if k != "curves"} | {"curve_models": list(p["curves"])} for p in allp],

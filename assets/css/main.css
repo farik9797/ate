@@ -557,6 +557,12 @@ textarea.field { height: auto; min-height: 112px; padding: 14px 16px; resize: ve
 .doc-list li > a, .doc-list li.doc-certs { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 14px; font-weight: 500; color: var(--navy); transition: border-color .2s ease, color .2s ease; }
 .doc-list li > a:hover { border-color: var(--blue); color: var(--blue); }
 .doc-list li > a span { flex: 1; } .doc-list .ic { color: var(--blue); flex: none; }
+/* Раздел «Каталоги и документация» (katalog.html) */
+.docs-group + .docs-group { margin-top: 40px; }
+.docs-h { font-family: 'Geologica', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.25; color: var(--navy); }
+.doc-t { display: block; font-weight: 600; line-height: 1.35; }
+.doc-meta { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 500; color: #6B7A8F; }
+@media (min-width: 1280px) { .docs-group .doc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .doc-certs a { color: var(--blue); font-weight: 600; padding: 0 2px; } .doc-certs a:hover { text-decoration: underline; }
 .src-note { font-size: 13px; line-height: 1.6; color: #6B7A8F; max-width: 900px; }
 .src-note a { color: var(--blue); } .src-note a:hover { text-decoration: underline; }

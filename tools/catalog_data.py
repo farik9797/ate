@@ -564,3 +564,48 @@ HIDROSTAL = [
         "docs": [("Брошюра HidroMix (EN)", HS + "Dokumente/Download_221/hidromix-10387_en.pdf")],
     },
 ]
+
+# ---------------------------------------------------------------- Документы от клиента (assets/docs)
+# Каталоги, брошюры и опросные листы, присланные АТЕ 25.11.2026. Выводятся в разделе «Каталоги и документация»
+# на katalog.html; документы с привязкой к сериям попадают и на страницы товаров (первыми в списке).
+DOC_GROUPS = [
+    ("espa-cat", "ESPA: каталоги"),
+    ("espa-br", "ESPA: брошюры серий"),
+    ("hidrostal", "Hidrostal: брошюры"),
+    ("forms", "Опросные листы для подбора"),
+]
+# группа, файл в assets/docs или внешняя ссылка, название, язык, страниц, серии [(бренд, slug)], подпись на странице товара
+CLIENT_DOCS = [
+    ("espa-cat", "espa-promgamma-fn-fns-fnf.pdf", "Промышленные насосы ESPA серий FN, FNS и FNF", "RU", 104, [], ""),
+    ("espa-cat", "espa-cke.pdf", "Установки повышения давления ESPA CKE", "RU", 28,
+     [("espa", "cke-1"), ("espa", "cke-2"), ("espa", "cke-3"), ("espa", "cke-4")], "Каталог установок CKE (RU)"),
+    ("espa-cat", "espa-ra.pdf", "Циркуляционные насосы ESPA RA", "RU", 16, [], ""),
+    ("espa-cat", "espa-fire-fighting-es.pdf", "Установки пожаротушения ESPA", "ES", 96, [], ""),
+    ("espa-cat", ESPA_CATALOGUE_PDF, "Общий технический каталог ESPA 2025, 50 Гц", "EN", 0, [], ""),
+    ("espa-br", "espa-drainex-200-300.pdf", "Погружные насосы Drainex 200 и 300", "RU", 6,
+     [("espa", "drainex-200"), ("espa", "drainex-300")], "Брошюра Drainex 200, 300 (RU)"),
+    ("espa-br", "espa-vigila.pdf", "Погружные насосы Vigila", "RU", 4, [("espa", "vigila")], "Брошюра Vigila (RU)"),
+    ("espa-br", "espa-vigila-ss.pdf", "Погружные насосы Vigila SS", "RU", 3, [], ""),
+    ("espa-br", "espa-vigilex-ss.pdf", "Погружные насосы Vigilex SS", "RU", 3, [], ""),
+    ("hidrostal", "hidrostal-submersible.pdf", "Насосы с погружными двигателями", "RU", 4,
+     [("hidrostal", "submersible")], "Брошюра «Насосы с погружными двигателями» (RU)"),
+    ("hidrostal", "hidrostal-immersible.pdf", "Полупогружные насосы", "RU", 4,
+     [("hidrostal", "immersible")], "Брошюра «Полупогружные насосы» (RU)"),
+    ("hidrostal", "hidrostal-compact.pdf", "Компактные насосы", "RU", 4,
+     [("hidrostal", "compact")], "Брошюра «Компактные насосы» (RU)"),
+    ("hidrostal", "hidrostal-end-suction.pdf", "Консольные насосы со спиральным корпусом", "RU", 4,
+     [("hidrostal", "end-suction")], "Брошюра «Консольные насосы» (RU)"),
+    ("hidrostal", "hidrostal-prerostal.pdf", "Prerostal", "RU", 4, [("hidrostal", "prerostal")], "Брошюра Prerostal (RU)"),
+    ("hidrostal", "hidrostal-superbetsy.pdf", "SuperBetsy: мобильные насосные системы с дизельным двигателем", "RU", 12,
+     [("hidrostal", "superbetsy")], "Брошюра SuperBetsy (RU)"),
+    ("hidrostal", "hidrostal-gidravlika.pdf", "Гидравлика Hidrostal", "RU", 4, [], ""),
+    ("hidrostal", "hidrostal-freeflow.pdf", "Технология FreeFlow для сточных вод", "RU", 4, [], ""),
+    ("hidrostal", "hidrostal-food.pdf", "Применение: продукты питания", "RU", 4, [], ""),
+    ("hidrostal", "hidrostal-brewery.pdf", "Применение: производство пива и солода", "RU", 4, [], ""),
+    ("hidrostal", "hidrostal-fish.pdf", "Перекачка живой рыбы: испытания агрегатов", "RU", 6, [], ""),
+    ("hidrostal", "hidrostal-self-clean-montage.pdf", "Монтаж резервуара Self-Clean: инструкция", "RU", 5, [], ""),
+    ("hidrostal", HS + "downloadseite.php?Lang=ru", "Все брошюры на сайте Hidrostal", "", 0, [], ""),
+    ("forms", "ate-oprosnyj-list-nasosy-stancii.pdf", "Опросный лист: насосы и насосные станции", "RU", 1, [], ""),
+    ("forms", "ate-oprosnyj-list-kns.pdf", "Опросный лист: комплектная КНС", "RU", 1, [], ""),
+    ("forms", "ate-oprosnyj-list-hidrostal.pdf", "Опросный лист для подбора насоса Hidrostal", "RU", 3, [], ""),
+]

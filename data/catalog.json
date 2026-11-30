@@ -8780,6 +8780,10 @@
   },
   "docs": [
    [
+    "Каталог установок CKE (RU)",
+    "assets/docs/espa-cke.pdf"
+   ],
+   [
     "Деталировка и запасные части",
     "https://www.espa.com/download/docs/6320/espa-cke-spare-parts.pdf"
    ],
@@ -9041,6 +9045,10 @@
   },
   "docs": [
    [
+    "Каталог установок CKE (RU)",
+    "assets/docs/espa-cke.pdf"
+   ],
+   [
     "Деталировка и запасные части",
     "https://www.espa.com/download/docs/6320/espa-cke-spare-parts.pdf"
    ],
@@ -9301,6 +9309,10 @@
    "models": 10
   },
   "docs": [
+   [
+    "Каталог установок CKE (RU)",
+    "assets/docs/espa-cke.pdf"
+   ],
    [
     "Деталировка и запасные части",
     "https://www.espa.com/download/docs/6320/espa-cke-spare-parts.pdf"
@@ -9586,6 +9598,10 @@
    "models": 14
   },
   "docs": [
+   [
+    "Каталог установок CKE (RU)",
+    "assets/docs/espa-cke.pdf"
+   ],
    [
     "Деталировка и запасные части",
     "https://www.espa.com/download/docs/6320/espa-cke-spare-parts.pdf"
@@ -11355,6 +11371,10 @@
   },
   "docs": [
    [
+    "Брошюра Vigila (RU)",
+    "assets/docs/espa-vigila.pdf"
+   ],
+   [
     "Инструкция по эксплуатации (EN)",
     "https://www.espa.com/download/docs/6178/instruction-manual-espa-vigila-vigilex-50hz.pdf"
    ],
@@ -12487,6 +12507,10 @@
   },
   "docs": [
    [
+    "Брошюра Drainex 200, 300 (RU)",
+    "assets/docs/espa-drainex-200-300.pdf"
+   ],
+   [
     "3D-модель (архив)",
     "https://www.espa.com/download/docs/6177/espa-drainex-draincor-3d.zip"
    ],
@@ -12748,6 +12772,10 @@
    "models": 6
   },
   "docs": [
+   [
+    "Брошюра Drainex 200, 300 (RU)",
+    "assets/docs/espa-drainex-200-300.pdf"
+   ],
    [
     "3D-модель (архив)",
     "https://www.espa.com/download/docs/6177/espa-drainex-draincor-3d.zip"
@@ -13771,8 +13799,8 @@
   },
   "docs": [
    [
-    "Брошюра «Погружные насосы» (RU)",
-    "https://www.hidrostal.com/Dokumente/Download_325/submersible-pumps-pr09194_ru.pdf"
+    "Брошюра «Насосы с погружными двигателями» (RU)",
+    "assets/docs/hidrostal-submersible.pdf"
    ],
    [
     "Брошюра: погружные насосы и насосы сухой установки (EN)",
@@ -13849,6 +13877,10 @@
    "models": 0
   },
   "docs": [
+   [
+    "Брошюра «Полупогружные насосы» (RU)",
+    "assets/docs/hidrostal-immersible.pdf"
+   ],
    [
     "Брошюра «Насосы с рубашкой охлаждения» (EN)",
     "https://www.hidrostal.com/Dokumente/Download_176/immersible-pumps-pr08974_en.pdf"
@@ -13929,6 +13961,10 @@
    "models": 0
   },
   "docs": [
+   [
+    "Брошюра «Компактные насосы» (RU)",
+    "assets/docs/hidrostal-compact.pdf"
+   ],
    [
     "Брошюра «Компактные насосы» (EN)",
     "https://www.hidrostal.com/Dokumente/Download_174/compact-pumps-pr08975_en.pdf"
@@ -14020,6 +14056,10 @@
    "models": 0
   },
   "docs": [
+   [
+    "Брошюра «Консольные насосы» (RU)",
+    "assets/docs/hidrostal-end-suction.pdf"
+   ],
    [
     "Брошюра «Консольные насосы» (EN)",
     "https://www.hidrostal.com/Dokumente/Download_175/horizontal-vertikal-end-suction-pumps-pr08977_en.pdf"
@@ -14296,6 +14336,10 @@
   },
   "docs": [
    [
+    "Брошюра Prerostal (RU)",
+    "assets/docs/hidrostal-prerostal.pdf"
+   ],
+   [
     "Брошюра Prerostal (EN)",
     "https://www.hidrostal.com/Dokumente/Download_179/prerostal-pr08976_en.pdf"
    ]
@@ -14368,6 +14412,10 @@
    "models": 0
   },
   "docs": [
+   [
+    "Брошюра SuperBetsy (RU)",
+    "assets/docs/hidrostal-superbetsy.pdf"
+   ],
    [
     "Брошюра SuperBetsy (EN)",
     "https://www.hidrostal.com/Dokumente/Download_183/superbetsy-pr10069d-en.pdf"
